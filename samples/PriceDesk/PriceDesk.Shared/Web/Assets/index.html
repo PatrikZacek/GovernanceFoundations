@@ -1,0 +1,36 @@
+<!doctype html>
+<html lang="cs">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>PriceDesk · AI cenový asistent</title>
+  <link rel="stylesheet" href="/app.css">
+  <script src="/app.js" defer></script>
+</head>
+<body>
+  <header class="topbar">
+    <a class="brand" href="/"><span class="logo">P</span>PriceDesk<span class="brand-note">lokální cenový asistent</span></a>
+    <div class="identity"><label for="actor">Právě pracuje</label><select id="actor"><option value="alice">Alice</option><option value="bob">Bob</option></select></div>
+  </header>
+  <main>
+    <div class="intro"><div><div class="eyebrow">JEDEN ÚKOL · DVĚ IMPLEMENTACE</div><h1>AI navrhne cenu.<br><span id="headline">Ty máš přehled.</span></h1></div><div class="variant"><span id="mode" class="badge">Načítání…</span><p id="mode-description"></p><div class="switches"><a href="http://127.0.0.1:5082">S knihovnou ↗</a><a href="http://127.0.0.1:5081">Bez knihovny ↗</a></div></div></div>
+    <p class="local-note">Lokální demo: přepínač Alice / Bob simuluje přihlášení. Ceny se skutečně ukládají do katalogu této varianty; žádný e-shop ani platební služba nejsou připojené.</p>
+    <div id="notice" class="notice" role="status" aria-live="polite" hidden></div>
+    <section class="workspace">
+      <div class="panel assistant">
+        <div class="section-heading"><div><div class="eyebrow">01 / ZADÁNÍ</div><h2>Cenový asistent</h2></div><span id="ai-status" class="pill">Ollama</span></div>
+        <p>Popiš změnu. AI připraví konkrétní ceny, které můžeš spustit jednotlivě. Jedná za uživatele zvoleného v horní liště.</p>
+        <form id="ai-form"><label for="prompt">Co chceš změnit?</label><textarea id="prompt" rows="3" maxlength="2000" required>Zlevni ruční mlýnek na kávu o 20 % kvůli podzimní výprodejové akci. Ostatní ceny neměň.</textarea><button id="plan" class="primary" type="submit">Navrhnout změny pomocí AI <span>↗</span></button></form>
+        <details id="ai-setup"><summary>Zapojení lokálního modelu</summary><p>Spusť Ollama s modelem podporujícím strukturovaný JSON. Před startem aplikace nastav <code>Ollama__Model</code> na název svého nainstalovaného modelu. Výchozí server je <code>http://127.0.0.1:11434</code>. Totéž nastavení použij u obou variant. Není tu předstíraná AI odpověď.</p></details>
+        <div id="suggestions" class="suggestions" aria-live="polite"></div>
+        <details class="manual"><summary>Ruční zadání stejné změny</summary><p>Pro porovnání bez modelu zkus mlýnek z 2 490 Kč na 1 990 Kč. V obou aplikacích platí zákaz prodeje pod nákupní cenu.</p><form id="manual-form"><label for="product">Produkt</label><select id="product" required></select><div class="form-grid"><div><label for="price">Nová cena v Kč</label><input id="price" type="number" min="0.01" max="1000000" step="0.01" required></div><div><label for="version">Verze katalogu</label><input id="version" readonly></div></div><label for="note">Důvod změny</label><input id="note" minlength="5" maxlength="300" value="Podzimní výprodejová akce" required><button type="submit" class="secondary">Zpracovat ruční návrh</button></form></details>
+      </div>
+      <div class="panel catalog"><div class="section-heading"><div><div class="eyebrow">02 / SKUTEČNÁ DATA</div><h2>Aktuální katalog</h2></div><button class="text-button" id="refresh">Obnovit ↻</button></div><p>Samostatná databáze pro každou variantu. Změny zůstávají uložené i po restartu aplikace.</p><div id="products" class="products"></div><button id="export" class="secondary export">Stáhnout ceník CSV ↓</button></div>
+    </section>
+    <section class="panel requests-panel"><div class="section-heading"><div><div class="eyebrow">03 / ROZHODNUTÍ</div><h2 id="requests-title">Návrhy a jejich stav</h2></div><span id="request-count" class="pill"></span></div><p id="requests-description"></p><div id="requests"></div></section>
+    <section class="panel history-panel"><div class="section-heading"><div><div class="eyebrow">04 / DOPAD</div><h2>Provedené změny cen</h2></div><span class="pill">Společné oběma variantám</span></div><p>Potvrzení skutečných zápisů v katalogu. Schválení a zamítnuté návrhy jsou u varianty s knihovnou navíc v historii návrhů.</p><div class="table-wrap"><table><thead><tr><th>Produkt</th><th>Původní cena</th><th>Nová cena</th><th>Provedl</th><th>Důvod</th><th>Čas</th></tr></thead><tbody id="receipts"></tbody></table></div></section>
+    <footer>PriceDesk / Governance Foundation<span>AI poskytuje návrhy. Pravidla a oprávnění určuje aplikace.</span></footer>
+  </main>
+  <dialog id="audit-dialog"><div class="section-heading"><h2>Historie návrhu</h2><button id="close-audit" class="text-button">Zavřít ✕</button></div><div id="audit-events"></div></dialog>
+</body>
+</html>
